@@ -1,0 +1,1268 @@
+<title>Dämmer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#0e0c15">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Literata:ital,opsz,wght@0,7..72,300;0,7..72,400;1,7..72,300;1,7..72,400&family=Figtree:wght@400;500;600&display=swap">
+<style>
+/* Dämmer — bewusst nur ein dunkles Thema: Die App wird im Bett benutzt.
+ * Layout: eine ruhige Spalte. Oben Uhrzeit und der Einschlaf-Knopf als
+ * glimmende Glut, darunter die Einstellungen. Kein Blau: alles warm. */
+:root {
+  --night: #0e0c15;      /* Grund */
+  --dusk: #17141f;       /* Flächen */
+  --veil: #231e2d;       /* gedrückt / Hover */
+  --line: #2f2839;       /* Linien */
+  --ember: #f0b27a;      /* Akzent: Glut */
+  --ember-deep: #b97a4c; /* Akzent gedämpft */
+  --mist: #c4bbcf;       /* Text */
+  --mist-dim: #8a8199;   /* Nebentext */
+  --session-ink: #c0814f;/* Wortfarbe nachts */
+
+  --font-display: "Gloock", "Iowan Old Style", Georgia, serif;
+  --font-dream: "Literata", "Iowan Old Style", Georgia, serif;
+  --font-ui: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --step--1: 0.8125rem;
+  --step-0: 1rem;
+  --step-1: 1.1875rem;
+  --step-2: 1.5rem;
+  --step-3: clamp(2rem, 7vw, 2.75rem);
+
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--mist);
+  font-family: var(--font-ui);
+  font-size: var(--step-0);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+body.locked { overflow: hidden; }
+
+button, select, textarea, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ember); outline-offset: 3px; border-radius: 6px; }
+
+.app {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding-block: 1rem 2.5rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+main { display: flex; flex-direction: column; gap: 1.25rem; }
+
+/* Kopf */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 0.25rem; }
+.brand { display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-display); font-size: var(--step-1); color: var(--ember); letter-spacing: 0.01em; }
+.brand svg { width: 1.35rem; height: 1.35rem; }
+.link { background: none; border: 0; color: var(--mist-dim); padding: 0.4rem 0; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+.link:hover { color: var(--mist); }
+
+/* Hero */
+.hero { display: flex; flex-direction: column; gap: 1rem; padding-block: 1.25rem 0.5rem; }
+.clock { margin: 0; font-family: var(--font-ui); font-size: var(--step--1); letter-spacing: 0.14em; text-transform: uppercase; color: var(--mist-dim); font-variant-numeric: tabular-nums; }
+h1 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: var(--step-3); line-height: 1.08; color: #efe6f0; text-wrap: balance; letter-spacing: -0.005em; }
+.lede { margin: 0; max-width: 34em; color: var(--mist); }
+
+.preview {
+  display: flex; flex-direction: column; gap: 0.15rem;
+  padding: 0.9rem 1rem; border-left: 1px solid var(--ember-deep);
+  min-height: 5.25rem; justify-content: center;
+}
+.preview-label { font-size: var(--step--1); letter-spacing: 0.12em; text-transform: uppercase; color: var(--mist-dim); }
+.preview-word { font-family: var(--font-dream); font-style: italic; font-weight: 300; font-size: var(--step-2); color: var(--ember); transition: opacity 0.9s ease; line-height: 1.25; }
+.preview-word.fade { opacity: 0; }
+
+/* Glut-Knopf */
+.orb {
+  position: relative; isolation: isolate;
+  align-self: center;
+  width: min(15rem, 70vw); aspect-ratio: 1; max-width: 100%;
+  margin-block: 0.75rem 0.25rem;
+  border-radius: 50%;
+  border: 1px solid rgba(240, 178, 122, 0.35);
+  background: radial-gradient(circle at 50% 42%, #3a2618 0%, #1f1520 55%, var(--night) 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem;
+  color: var(--ember);
+  transition: transform 0.4s ease, border-color 0.4s ease;
+}
+.orb:hover { border-color: rgba(240, 178, 122, 0.6); }
+.orb:active { transform: scale(0.98); }
+.orb-glow {
+  position: absolute; inset: -18%; z-index: -1; border-radius: 50%;
+  background: radial-gradient(circle, rgba(240, 160, 100, 0.22) 0%, rgba(240, 160, 100, 0) 62%);
+  animation: glow 8s ease-in-out infinite;
+}
+.orb-text { font-family: var(--font-display); font-size: var(--step-2); color: #f6d2ad; }
+.orb-sub { font-size: var(--step--1); color: var(--mist-dim); letter-spacing: 0.04em; }
+@keyframes glow { 0%, 100% { transform: scale(0.92); opacity: 0.65; } 50% { transform: scale(1.04); opacity: 1; } }
+
+.cycles { margin: 0; font-size: var(--step--1); color: var(--mist-dim); text-align: center; text-wrap: balance; font-variant-numeric: tabular-nums; }
+.cycles strong { color: var(--mist); font-weight: 600; }
+
+/* Panels */
+.panel {
+  background: var(--dusk);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 1.25rem;
+  display: flex; flex-direction: column; gap: 1.1rem;
+}
+.panel h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: var(--step-2); color: #efe6f0; }
+.panel p { margin: 0; }
+
+.field { display: flex; flex-direction: column; gap: 0.5rem; }
+.field-label { font-size: var(--step--1); letter-spacing: 0.12em; text-transform: uppercase; color: var(--mist-dim); }
+.hint { margin: 0; font-size: var(--step--1); color: var(--mist-dim); min-height: 1.2em; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chips button {
+  border: 1px solid var(--line); background: transparent; color: var(--mist);
+  border-radius: 999px; padding: 0.5rem 0.95rem; font-size: 0.9375rem;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+.chips button:hover { background: var(--veil); }
+.chips button[aria-pressed="true"] { background: var(--veil); border-color: var(--ember-deep); color: var(--ember); }
+
+.voice-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+select {
+  flex: 1 1 12rem; min-width: 0;
+  background: var(--night); border: 1px solid var(--line); border-radius: 12px;
+  padding: 0.6rem 0.75rem;
+}
+
+.primary, .secondary {
+  border-radius: 999px; padding: 0.7rem 1.25rem; font-weight: 500;
+  transition: background 0.2s, border-color 0.2s;
+}
+.primary { background: var(--ember); color: #24150b; border: 1px solid var(--ember); }
+.primary:hover { background: #f5c193; }
+.secondary { background: transparent; color: var(--mist); border: 1px solid var(--line); }
+.secondary:hover { background: var(--veil); }
+.park .secondary { align-self: flex-start; }
+
+/* Schalter */
+.toggles { display: flex; flex-direction: column; gap: 0.25rem; border-top: 1px solid var(--line); padding-top: 0.75rem; }
+.toggle { display: grid; grid-template-columns: auto 1fr; gap: 0.85rem; align-items: start; padding-block: 0.55rem; cursor: pointer; }
+.toggle input { position: absolute; opacity: 0; pointer-events: none; }
+.toggle-ui { width: 2.6rem; height: 1.5rem; border-radius: 999px; background: var(--veil); border: 1px solid var(--line); position: relative; margin-top: 0.1rem; transition: background 0.2s; }
+.toggle-ui::after { content: ""; position: absolute; top: 2px; left: 2px; width: calc(1.5rem - 6px); height: calc(1.5rem - 6px); border-radius: 50%; background: var(--mist-dim); transition: transform 0.2s, background 0.2s; }
+.toggle input:checked + .toggle-ui { background: #4a3020; border-color: var(--ember-deep); }
+.toggle input:checked + .toggle-ui::after { transform: translateX(1.1rem); background: var(--ember); }
+.toggle input:focus-visible + .toggle-ui { outline: 2px solid var(--ember); outline-offset: 3px; }
+.toggle strong { display: block; font-weight: 500; color: var(--mist); }
+.toggle small { display: block; color: var(--mist-dim); font-size: var(--step--1); line-height: 1.45; }
+
+/* Parkplatz */
+.park-head { display: flex; align-items: center; gap: 0.6rem; }
+.badge { font-size: var(--step--1); background: var(--veil); color: var(--ember); border: 1px solid var(--ember-deep); border-radius: 999px; padding: 0.05rem 0.55rem; font-variant-numeric: tabular-nums; }
+
+.foot { color: var(--mist-dim); font-size: var(--step--1); text-align: center; }
+.foot p { margin: 0; }
+
+/* ---------- Sitzung ---------- */
+.session {
+  position: fixed; inset: 0; z-index: 50;
+  background: #000;
+  display: flex; align-items: center; justify-content: center;
+  padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(16px, env(safe-area-inset-left, 0px));
+  cursor: none;
+}
+.session.show-ui { cursor: auto; }
+.s-stage { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; text-align: center; max-width: 30rem; }
+.s-letter { margin: 0; font-family: var(--font-display); font-size: 1rem; letter-spacing: 0.3em; color: var(--session-ink); opacity: 0.35; min-height: 1.5em; }
+.s-word {
+  margin: 0; font-family: var(--font-dream); font-weight: 300; font-style: italic;
+  font-size: clamp(1.75rem, 8vw, 2.6rem); line-height: 1.25; color: var(--session-ink);
+  text-wrap: balance;
+  opacity: 0; transition: opacity 1.6s ease;
+}
+.s-word.dream { font-size: clamp(1.35rem, 6vw, 1.9rem); }
+.s-word.letter { font-family: var(--font-display); font-style: normal; font-size: clamp(3rem, 16vw, 5rem); }
+.s-word.in { opacity: var(--dim, 0.9); }
+.s-word.out { opacity: calc(var(--dim, 0.9) * 0.18); transition-duration: 4s; }
+.session.no-text .s-word, .session.no-text .s-letter { visibility: hidden; }
+
+.breath { display: flex; flex-direction: column; align-items: center; gap: 2rem; }
+.breath-ring {
+  width: 9rem; height: 9rem; border-radius: 50%;
+  border: 1px solid rgba(192, 129, 79, 0.45);
+  background: radial-gradient(circle, rgba(192, 129, 79, 0.16), rgba(192, 129, 79, 0) 70%);
+  transform: scale(0.55);
+}
+.breath[data-phase="in"] .breath-ring { transform: scale(1); transition: transform 4s ease-in-out; }
+.breath[data-phase="out"] .breath-ring { transform: scale(0.55); transition: transform 6s ease-in-out; }
+.breath-text { margin: 0; color: var(--session-ink); opacity: 0.6; letter-spacing: 0.2em; text-transform: uppercase; font-size: var(--step--1); }
+
+.s-controls, .s-after {
+  position: absolute; left: 0; right: 0;
+  bottom: 0;
+  padding: 1.5rem max(16px, env(safe-area-inset-right, 0px)) calc(1.75rem + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  display: flex; flex-direction: column; align-items: center; gap: 0.9rem;
+  color: var(--mist-dim);
+  background: linear-gradient(to top, rgba(14, 12, 21, 0.95), rgba(14, 12, 21, 0));
+}
+.s-after { top: 0; justify-content: center; background: #000; text-align: center; }
+.s-after-title { margin: 0; font-family: var(--font-display); font-size: var(--step-2); color: var(--session-ink); }
+.s-after-text { margin: 0; max-width: 22rem; }
+.s-remaining { margin: 0; font-variant-numeric: tabular-nums; font-size: var(--step--1); letter-spacing: 0.08em; }
+.s-buttons { display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; }
+.session .secondary { color: var(--mist-dim); }
+.session .primary { background: #6e4628; border-color: #6e4628; color: #f3d6b8; }
+
+/* ---------- Sheets ---------- */
+.sheet { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; }
+.sheet-backdrop { position: absolute; inset: 0; background: rgba(5, 4, 9, 0.72); }
+.sheet-body {
+  position: relative;
+  width: min(36rem, 100%);
+  max-height: 88vh; overflow-y: auto;
+  background: var(--dusk);
+  border: 1px solid var(--line); border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  padding-block: 1.75rem calc(1.75rem + env(safe-area-inset-bottom, 0px));
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 1rem;
+  animation: rise 0.35s ease;
+}
+@keyframes rise { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.sheet-body h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: var(--step-2); color: #efe6f0; padding-right: 2.5rem; text-wrap: balance; }
+.sheet-body h3 { margin: 0.5rem 0 0; font-size: var(--step--1); letter-spacing: 0.12em; text-transform: uppercase; color: var(--mist-dim); font-weight: 500; }
+.sheet-intro { margin: 0; color: var(--mist-dim); }
+.sheet-x { position: absolute; top: 0.9rem; right: max(0.9rem, env(safe-area-inset-right, 0px)); width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--mist-dim); font-size: 1.3rem; line-height: 1; }
+.eyebrow { margin: 0; font-size: var(--step--1); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ember-deep); }
+
+#park-form { display: flex; flex-direction: column; gap: 0.75rem; }
+textarea {
+  width: 100%; resize: vertical; min-height: 8rem;
+  background: var(--night); border: 1px solid var(--line); border-radius: 14px;
+  padding: 0.85rem 0.95rem; line-height: 1.6;
+}
+textarea::placeholder { color: #5d566b; }
+#park-form .primary { align-self: flex-start; }
+
+.park-fly { position: relative; height: 0; }
+.fly-chip {
+  position: absolute; left: 0; top: -9rem;
+  padding: 0.35rem 0.75rem; border-radius: 999px; background: var(--veil); color: var(--ember);
+  border: 1px solid var(--ember-deep); font-size: var(--step--1); white-space: nowrap; max-width: 90%; overflow: hidden; text-overflow: ellipsis;
+  animation: fly 1.1s cubic-bezier(.5,0,.75,0) forwards;
+}
+@keyframes fly { 0% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(14rem) scale(0.6); opacity: 0; } }
+
+.park-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.park-list li {
+  display: flex; align-items: center; gap: 0.75rem; justify-content: space-between;
+  padding: 0.7rem 0.6rem 0.7rem 0.95rem; border: 1px solid var(--line); border-radius: 14px; background: var(--night);
+}
+.park-list li span { min-width: 0; overflow-wrap: anywhere; }
+.park-list li small { display: block; color: var(--mist-dim); font-size: 0.75rem; }
+.park-list button { flex: none; border: 1px solid var(--line); background: transparent; color: var(--mist-dim); border-radius: 999px; padding: 0.35rem 0.8rem; font-size: var(--step--1); }
+.park-list button:hover { color: var(--ember); border-color: var(--ember-deep); }
+#sheet-morning .primary { align-self: flex-start; }
+
+.prose p, .prose li, .prose dd { color: var(--mist); max-width: 62ch; }
+.prose p { margin: 0; }
+.prose ul { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.4rem; }
+.prose dl { margin: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+.prose dt { color: var(--ember); font-weight: 500; }
+.prose dd { margin: 0; }
+.prose em { color: #efe6f0; }
+.prose strong { color: #efe6f0; font-weight: 600; }
+.prose .small { font-size: var(--step--1); color: var(--mist-dim); }
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-glow { animation: none; }
+  .sheet-body { animation: none; }
+  .preview-word { transition: none; }
+  .fly-chip { animation-duration: 0.01s; }
+}
+
+</style>
+<div class="app" id="app">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M21.5 4.5a12 12 0 1 0 6 18.6A10 10 0 0 1 21.5 4.5Z" fill="currentColor"/></svg>
+      <span>Dämmer</span>
+    </div>
+    <button class="link" id="btn-about" type="button">Wie es wirkt</button>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="clock" id="clock" aria-live="off">--:--</p>
+      <h1 id="hero-title">Gedankenkarussell aus.<br>Bilder an.</h1>
+      <p class="lede">Dämmer flüstert dir zufällige, harmlose Dinge zu. Du stellst dir jedes kurz vor. Dein Kopf hört auf zu grübeln und rutscht in den Halbschlaf – so wie er es kurz vor dem Einschlafen von selbst tut.</p>
+
+      <div class="preview" aria-hidden="true">
+        <span class="preview-label" id="preview-label">Zum Beispiel</span>
+        <span class="preview-word" id="preview-word">Leuchtturm</span>
+      </div>
+
+      <button class="orb" id="btn-start" type="button">
+        <span class="orb-glow" aria-hidden="true"></span>
+        <span class="orb-text">Einschlafen</span>
+        <span class="orb-sub" id="orb-sub">30 Min. · Gemischt</span>
+      </button>
+
+      <p class="cycles" id="cycles"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="settings-title">
+      <h2 id="settings-title">Heute Nacht</h2>
+
+      <div class="field">
+        <span class="field-label" id="lbl-mode">Bilder</span>
+        <div class="chips" role="group" aria-labelledby="lbl-mode" data-setting="mode">
+          <button type="button" data-value="mixed">Gemischt</button>
+          <button type="button" data-value="letters">Buchstabenreise</button>
+          <button type="button" data-value="words">Nur Wörter</button>
+          <button type="button" data-value="dreams">Traumbilder</button>
+        </div>
+        <p class="hint" id="mode-hint"></p>
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="lbl-duration">Dauer</span>
+        <div class="chips" role="group" aria-labelledby="lbl-duration" data-setting="duration">
+          <button type="button" data-value="15">15 Min.</button>
+          <button type="button" data-value="30">30 Min.</button>
+          <button type="button" data-value="45">45 Min.</button>
+          <button type="button" data-value="0">Ohne Ende</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="lbl-sound">Klang im Hintergrund</span>
+        <div class="chips" role="group" aria-labelledby="lbl-sound" data-setting="sound">
+          <button type="button" data-value="off">Stille</button>
+          <button type="button" data-value="brown">Rauschen</button>
+          <button type="button" data-value="rain">Regen</button>
+          <button type="button" data-value="ocean">Meer</button>
+        </div>
+        <p class="hint">Tippen spielt eine kurze Hörprobe.</p>
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="lbl-tempo">Tempo</span>
+        <div class="chips" role="group" aria-labelledby="lbl-tempo" data-setting="tempo">
+          <button type="button" data-value="1">Normal</button>
+          <button type="button" data-value="1.35">Langsam</button>
+          <button type="button" data-value="1.75">Sehr langsam</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="voice-select">Stimme</label>
+        <div class="voice-row">
+          <select id="voice-select"></select>
+          <button type="button" class="secondary" id="btn-voice-test">Probe hören</button>
+        </div>
+        <p class="hint" id="voice-hint"></p>
+      </div>
+
+      <div class="toggles">
+        <label class="toggle" for="opt-breathe">
+          <input type="checkbox" id="opt-breathe">
+          <span class="toggle-ui" aria-hidden="true"></span>
+          <span><strong>Ankommen</strong><small>Eine Minute ruhig atmen, bevor die Bilder kommen.</small></span>
+        </label>
+        <label class="toggle" for="opt-text">
+          <input type="checkbox" id="opt-text">
+          <span class="toggle-ui" aria-hidden="true"></span>
+          <span><strong>Wörter anzeigen</strong><small>Aus: Der Bildschirm bleibt komplett schwarz.</small></span>
+        </label>
+        <label class="toggle" for="opt-allnight">
+          <input type="checkbox" id="opt-allnight">
+          <span class="toggle-ui" aria-hidden="true"></span>
+          <span><strong>Klang weiterlaufen lassen</strong><small>Das Rauschen läuft nach dem Timer die Nacht über weiter.</small></span>
+        </label>
+      </div>
+    </section>
+
+    <section class="panel park" aria-labelledby="park-title">
+      <div class="park-head">
+        <h2 id="park-title">Gedanken-Parkplatz</h2>
+        <span class="badge" id="park-count" hidden>0</span>
+      </div>
+      <p>Dir fällt noch etwas ein, das du morgen erledigen musst? Schreib es hier hin. Es ist sicher aufgehoben, und Dämmer zeigt es dir morgen früh wieder. Dein Kopf darf es loslassen.</p>
+      <button type="button" class="secondary" id="btn-park">Gedanken parken</button>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Funktioniert offline. Kein Konto, keine Werbung. Alles bleibt auf diesem Gerät.</p>
+  </footer>
+</div>
+
+<!-- Sitzung -->
+<div class="session" id="session" hidden>
+  <div class="s-stage">
+    <p class="s-letter" id="s-letter"></p>
+    <p class="s-word" id="s-word"></p>
+    <div class="breath" id="breath" hidden>
+      <div class="breath-ring" aria-hidden="true"></div>
+      <p class="breath-text" id="breath-text">Einatmen</p>
+    </div>
+  </div>
+
+  <div class="s-controls" id="s-controls" hidden>
+    <p class="s-remaining" id="s-remaining"></p>
+    <div class="s-buttons">
+      <button type="button" class="secondary" id="btn-pause">Pause</button>
+      <button type="button" class="secondary" id="btn-stop">Beenden</button>
+    </div>
+  </div>
+
+  <div class="s-after" id="s-after" hidden>
+    <p class="s-after-title">Noch wach?</p>
+    <p class="s-after-text">Kein Problem. Das passiert. Noch eine Runde, diesmal ohne Einleitung.</p>
+    <div class="s-buttons">
+      <button type="button" class="primary" id="btn-more">Noch 15 Minuten</button>
+      <button type="button" class="secondary" id="btn-close">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Parkplatz -->
+<div class="sheet" id="sheet-park" hidden role="dialog" aria-modal="true" aria-labelledby="park-sheet-title">
+  <div class="sheet-backdrop" data-close></div>
+  <div class="sheet-body">
+    <button type="button" class="sheet-x" data-close aria-label="Schließen">×</button>
+    <h2 id="park-sheet-title">Was geht dir durch den Kopf?</h2>
+    <p class="sheet-intro">Eine Sache pro Zeile. Stichworte reichen.</p>
+    <form id="park-form">
+      <textarea id="park-input" rows="5" placeholder="Zahnarzt anrufen&#10;Lisa wegen Samstag schreiben&#10;Präsentation: Folie 3 kürzen"></textarea>
+      <button type="submit" class="primary" id="btn-park-save">Parken bis morgen</button>
+    </form>
+    <div class="park-fly" id="park-fly" aria-hidden="true"></div>
+    <div class="park-list-wrap" id="park-list-wrap" hidden>
+      <h3>Schon geparkt</h3>
+      <ul class="park-list" id="park-list"></ul>
+    </div>
+  </div>
+</div>
+
+<!-- Morgen -->
+<div class="sheet" id="sheet-morning" hidden role="dialog" aria-modal="true" aria-labelledby="morning-title">
+  <div class="sheet-backdrop" data-close></div>
+  <div class="sheet-body">
+    <button type="button" class="sheet-x" data-close aria-label="Schließen">×</button>
+    <p class="eyebrow">Guten Morgen</p>
+    <h2 id="morning-title">Das hast du gestern Nacht geparkt</h2>
+    <ul class="park-list" id="morning-list"></ul>
+    <button type="button" class="primary" data-close>Alles klar</button>
+  </div>
+</div>
+
+<!-- Wie es wirkt -->
+<div class="sheet" id="sheet-about" hidden role="dialog" aria-modal="true" aria-labelledby="about-title">
+  <div class="sheet-backdrop" data-close></div>
+  <div class="sheet-body prose">
+    <button type="button" class="sheet-x" data-close aria-label="Schließen">×</button>
+    <p class="eyebrow">Kognitives Mischen</p>
+    <h2 id="about-title">Warum zufällige Bilder beim Einschlafen helfen</h2>
+    <p>Wer nicht einschlafen kann, denkt meistens <em>zusammenhängend</em>: Pläne, Sorgen, Gespräche. Für das Gehirn heißt das: Hier wird noch gearbeitet, wach bleiben.</p>
+    <p>Kurz vor dem Einschlafen passiert normalerweise das Gegenteil. Die Gedanken zerfallen in lose, unzusammenhängende Bilder, die sogenannten hypnagogen Bilder. Der Kognitionswissenschaftler Luc Beaudoin hat daraus eine Technik gemacht, das <strong>kognitive Mischen</strong> (cognitive shuffle): Man stellt sich absichtlich zufällige, harmlose Dinge vor, eins nach dem anderen. Das blockiert das Grübeln und ahmt den Zustand nach, in dem man sowieso gleich einschläft.</p>
+    <p>Die Forschung dazu ist noch jung, erste Studien sind aber vielversprechend. Und es kostet nichts, es auszuprobieren.</p>
+    <h3>So machst du es richtig</h3>
+    <ul>
+      <li>Stell dir jedes Wort für ein paar Sekunden bildlich vor. Farbe, Form, vielleicht wie es sich anfühlt.</li>
+      <li>Nicht anstrengen. Wenn ein Bild verschwimmt oder du eins verpasst: gut so.</li>
+      <li>Schweifst du zu deinen Sorgen ab, kehr einfach zum nächsten Wort zurück.</li>
+      <li>Dämmer wird von selbst langsamer und leiser. Du musst nichts ausschalten.</li>
+    </ul>
+    <h3>Die Modi</h3>
+    <dl>
+      <dt>Buchstabenreise</dt><dd>Die Originalmethode: mehrere Dinge mit demselben Anfangsbuchstaben, dann ein neuer Buchstabe.</dd>
+      <dt>Traumbilder</dt><dd>Kleine absurde Szenen wie „ein samtiger Elch auf dem Mond“. Absurdität hilft, weil dein Verstand damit nichts anfangen kann.</dd>
+      <dt>Gemischt</dt><dd>Vor allem einzelne Wörter, ab und zu ein Traumbild.</dd>
+    </dl>
+    <p class="small">Dämmer ersetzt keine ärztliche Behandlung. Wenn du über Wochen schlecht schläfst, sprich mit einer Ärztin oder einem Arzt.</p>
+  </div>
+</div>
+<script>
+/* Dämmer – Wortmaterial
+ *
+ * Regeln für die Auswahl (wichtig für die Wirkung):
+ *  - konkret und leicht vorstellbar (ein Bild, kein Begriff)
+ *  - emotional neutral bis freundlich: nichts Bedrohliches, nichts mit Arbeit,
+ *    Geld, Krankheit, Beziehungen – also nichts, worüber man grübeln könnte
+ *  - Wörter untereinander möglichst ohne Zusammenhang
+ *
+ * Format: "Wort Genus" mit m / f / n, getrennt durch |
+ */
+window.DAEMMER_DATA = {
+  words: {
+    A: "Apfel m|Ananas f|Anker m|Ameise f|Aquarium n|Ast m|Auster f|Avocado f|Akkordeon n|Amsel f|Alpaka n|Armband n|Aprikose f|Atlas m|Ahorn m|Antenne f|Ampel f|Apfelbaum m|Albatros m|Allee f|Aster f|Abendrot n",
+    B: "Banane f|Ballon m|Birke f|Brücke f|Bleistift m|Boot n|Biene f|Brezel f|Berg m|Blume f|Briefmarke f|Bach m|Besen m|Buch n|Badewanne f|Bambus m|Bernstein m|Birne f|Bohne f|Brunnen m|Burg f|Butterbrot n|Blaubeere f|Bilderrahmen m|Bauernhof m|Bücherregal n",
+    D: "Dachs m|Dampfer m|Decke f|Delfin m|Düne f|Dattel f|Daunenkissen n|Dorf n|Dose f|Dampflok f|Distel f|Domino n|Dachboden m|Dreirad n|Dudelsack m|Diamant m|Drossel f|Docht m|Dachrinne f|Dirigentenstab m",
+    E: "Eichhörnchen n|Elefant m|Eule f|Erdbeere f|Eimer m|Eisberg m|Ente f|Efeu m|Eiche f|Eisenbahn f|Esel m|Eiswaffel f|Etui n|Erbse f|Eidechse f|Eierbecher m|Einhorn n|Elch m|Enzian m|Eiszapfen m",
+    F: "Fahrrad n|Feder f|Fenster n|Fisch m|Flamingo m|Fuchs m|Floß n|Feige f|Fernrohr n|Fichte f|Fass n|Flöte f|Frosch m|Fächer m|Faden m|Fontäne f|Fallschirm m|Fischerboot n|Felsen m|Fingerhut m|Fähre f|Federball m|Fliegenpilz m",
+    G: "Giraffe f|Gitarre f|Garten m|Gans f|Gurke f|Gletscher m|Gießkanne f|Globus m|Glocke f|Gondel f|Gras n|Glühwürmchen n|Gewächshaus n|Gämse f|Geige f|Gugelhupf m|Gartenzaun m|Grashüpfer m|Granatapfel m|Gummistiefel m|Gartenschlauch m",
+    H: "Hase m|Hängematte f|Haus n|Heuballen m|Himbeere f|Hut m|Holzlöffel m|Hafen m|Hirsch m|Honig m|Harfe f|Heißluftballon m|Hummel f|Hagebutte f|Hufeisen n|Hügel m|Hütte f|Haselnuss f|Holunder m|Handschuh m|Hausboot n|Hahn m",
+    K: "Katze f|Kerze f|Kirsche f|Koffer m|Kompass m|Kanu n|Kastanie f|Kiefer f|Kissen n|Kaktus m|Klavier n|Kolibri m|Korb m|Kreide f|Kürbis m|Karussell n|Kiesel m|Kamel n|Kakao m|Kirchturm m|Kranich m|Kokosnuss f|Kleeblatt n|Kaminfeuer n|Knopf m|Kaffeekanne f",
+    L: "Laterne f|Leuchtturm m|Löwe m|Libelle f|Lavendel m|Leiter f|Limonade f|Lama n|Lampe f|Lebkuchen m|Linde f|Löffel m|Lagerfeuer n|Lupe f|Lorbeer m|Luftballon m|Lokomotive f|Lärche f|Lesesessel m|Löwenzahn m|Liegestuhl m",
+    M: "Mond m|Muschel f|Mohn m|Maus f|Melone f|Mühle f|Mantel m|Möwe f|Marienkäfer m|Moos n|Murmel f|Mandarine f|Mütze f|Mosaik n|Mango f|Maulwurf m|Marmelade f|Mikroskop n|Magnet m|Maiskolben m|Milchkanne f|Marktstand m",
+    N: "Nest n|Nuss f|Nebel m|Nashorn n|Nadel f|Narzisse f|Nachtigall f|Notizbuch n|Nudel f|Nilpferd n|Nelke f|Netz n|Nordlicht n|Nähmaschine f|Nachttischlampe f",
+    O: "Orange f|Orgel f|Otter m|Oase f|Olive f|Ofen m|Ozean m|Orchidee f|Obstkorb m|Oboe f|Ohrensessel m|Origami n",
+    P: "Pinguin m|Papagei m|Palme f|Pfirsich m|Pilz m|Pinsel m|Pflaume f|Puppe f|Pfau m|Pony n|Paddelboot n|Picknickkorb m|Postkarte f|Pfeffermühle f|Puzzle n|Pelikan m|Pusteblume f|Parkbank f|Pantoffel m|Pyramide f|Papierflieger m|Pfannkuchen m",
+    R: "Regenbogen m|Rose f|Rabe m|Rucksack m|Radieschen n|Rentier n|Rakete f|Rosine f|Reh n|Ruderboot n|Regenschirm m|Rhabarber m|Ring m|Rinde f|Riesenrad n|Robbe f|Rotkehlchen n|Rührschüssel f|Rasen m|Rollschuh m",
+    S: "Sonnenblume f|Schaf n|Schneemann m|Segelboot n|Seestern m|Schmetterling m|Stern m|Sand m|Schaukel f|Schnecke f|Spiegel m|Stuhl m|Schildkröte f|Socke f|Seifenblase f|Strohhut m|Sessel m|Schlitten m|Stachelbeere f|Schwan m|Schokolade f|Seepferdchen n|Sandburg f|Spinnrad n|Sternschnuppe f|Schneekugel f|Seerose f",
+    T: "Tulpe f|Teekanne f|Tannenzapfen m|Trompete f|Teppich m|Tomate f|Taube f|Tiger m|Traktor m|Trommel f|Teddybär m|Tasse f|Tukan m|Turm m|Treppe f|Tintenfisch m|Taschenlampe f|Thermoskanne f|Traube f|Tannenbaum m|Tischtennisball m",
+    U: "Uhr f|Ufer n|Uhu m|Unterseeboot n|Urwald m|Untertasse f",
+    W: "Wal m|Wolke f|Wald m|Waffel f|Wiese f|Windmühle f|Wasserfall m|Walnuss f|Wollknäuel n|Wecker m|Weide f|Wassermelone f|Waschbär m|Wagen m|Wellensittich m|Wetterhahn m|Weinberg m|Wiege f|Würfel m|Wurzel f|Weidenkorb m|Wäscheleine f",
+    Z: "Zebra n|Zitrone f|Zelt n|Zimt m|Zug m|Zaun m|Zwiebel f|Zeppelin m|Zirkuszelt n|Zahnbürste f|Zauberhut m|Ziege f|Zuckerwatte f|Zypresse f|Zinnsoldat m|Zuckerdose f|Zwetschge f"
+  },
+
+  /* Adjektive für Traumbilder. Werden passend dekliniert:
+   * ein samtiger / eine samtige / ein samtiges */
+  adjectives: [
+    "samtig", "gläsern", "winzig", "riesig", "schläfrig", "golden", "silbern",
+    "gestreift", "gepunktet", "flauschig", "leuchtend", "hölzern", "weich", "warm",
+    "schwebend", "uralt", "durchsichtig", "kariert", "wollig", "kupfern", "schimmernd",
+    "blau", "grün", "honigfarben", "pelzig", "gemütlich", "geduldig", "freundlich",
+    "leise", "rund", "bunt", "gefiedert", "nebelgrau", "moosgrün", "gestrickt",
+    "verschlafen", "glitzernd", "federleicht", "sanft", "still", "zufrieden", "gähnend"
+  ],
+
+  /* Orte (fertige Phrasen) */
+  places: [
+    "auf dem Mond", "im Schnee", "in einer Teetasse", "auf einer Wolke", "am Meeresgrund",
+    "im Bücherregal", "in einem Kornfeld", "im Mondlicht", "auf einer Fensterbank", "am Strand",
+    "in einer Schneekugel", "auf einem Ast", "im Nebel", "in einem Zugabteil",
+    "auf einem Seerosenblatt", "neben einem Kamin", "im Herbstlaub", "in der Wüste",
+    "auf dem Dach", "im warmen Regen", "zwischen zwei Wolken", "in einem Einmachglas",
+    "auf einer Hängebrücke", "in einer Hosentasche", "unter einem Pilz", "auf einem Karussell",
+    "in einem Leuchtturm", "auf einer Blumenwiese", "in einem Ruderboot", "im Sonnenaufgang"
+  ],
+
+  /* Relativsatz-Enden: "…, der / die / das [phrase]" */
+  verbs: [
+    "langsam schwimmt", "leise summt", "Tee trinkt", "ein Buch liest", "Klavier spielt",
+    "Seifenblasen pustet", "im Kreis tanzt", "Kekse backt", "Sterne zählt", "gähnt",
+    "ein Lied pfeift", "Wolken malt", "einen Schal strickt", "Schlittschuh läuft",
+    "auf einen Zug wartet", "Laternen anzündet", "Briefe schreibt", "im Gras liegt",
+    "Muscheln sammelt", "die Augen schließt", "Kakao umrührt", "einen Drachen steigen lässt",
+    "Tulpen gießt", "Purzelbäume schlägt", "Schneeflocken fängt", "leise schnarcht",
+    "eine Decke ausbreitet", "Honig nascht", "zum Mond winkt", "Kreise ins Wasser malt"
+  ]
+};
+
+</script>
+<script>
+/* Dämmer – Einschlafen mit kognitivem Mischen */
+(() => {
+  'use strict';
+
+  const $ = (s) => document.querySelector(s);
+  const DATA = window.DAEMMER_DATA;
+
+  /* ---------- Speicher (immer defensiv) ---------- */
+  const store = {
+    get(k, d) {
+      try { const v = localStorage.getItem('daemmer:' + k); return v == null ? d : JSON.parse(v); }
+      catch { return d; }
+    },
+    set(k, v) { try { localStorage.setItem('daemmer:' + k, JSON.stringify(v)); } catch { /* egal */ } }
+  };
+
+  const DEFAULTS = {
+    mode: 'mixed', duration: 30, sound: 'brown', tempo: 1.35,
+    voiceURI: '', breathe: true, showText: true, allNight: false
+  };
+  const settings = Object.assign({}, DEFAULTS, store.get('settings', {}));
+  const saveSettings = () => store.set('settings', settings);
+
+  /* ---------- Wortmaterial ---------- */
+  const NOUNS = [];
+  const BY_LETTER = {};
+  for (const [L, s] of Object.entries(DATA.words)) {
+    BY_LETTER[L] = s.split('|').map((e) => {
+      const [w, g] = e.trim().split(/\s+/);
+      const n = { w, g };
+      NOUNS.push(n);
+      return n;
+    });
+  }
+  const LETTERS = Object.keys(BY_LETTER).filter((L) => BY_LETTER[L].length >= 10);
+
+  const rand = (n) => Math.floor(Math.random() * n);
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const deck = (arr) => { let pool = []; return () => { if (!pool.length) pool = shuffle(arr.slice()); return pool.pop(); }; };
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+  const REL = { m: 'der', f: 'die', n: 'das' };
+  function article(g, adj) {
+    const art = g === 'f' ? 'eine' : 'ein';
+    if (!adj) return art;
+    const stem = adj.endsWith('e') ? adj.slice(0, -1) : adj;
+    return `${art} ${stem}${g === 'm' ? 'er' : g === 'f' ? 'e' : 'es'}`;
+  }
+
+  function makeGenerator(mode) {
+    const nouns = deck(NOUNS), adjs = deck(DATA.adjectives), places = deck(DATA.places), verbs = deck(DATA.verbs);
+    let queue = [], letter = '', count = 0;
+
+    const word = () => { const n = nouns(); return { kind: 'word', text: n.w, say: n.w }; };
+    const dream = () => {
+      const n = nouns(), r = Math.random();
+      let s;
+      if (r < 0.45) s = `${article(n.g, adjs())} ${n.w} ${places()}`;
+      else if (r < 0.8) s = `${article(n.g, Math.random() < 0.5 ? adjs() : '')} ${n.w}, ${REL[n.g]} ${verbs()}`;
+      else s = `${article(n.g)} ${n.w} ${places()}, ${REL[n.g]} ${verbs()}`;
+      s = cap(s);
+      return { kind: 'dream', text: s, say: s };
+    };
+    const letters = () => {
+      if (!queue.length) {
+        let L;
+        do { L = LETTERS[rand(LETTERS.length)]; } while (L === letter && LETTERS.length > 1);
+        letter = L;
+        queue = shuffle(BY_LETTER[L].slice()).slice(0, 7);
+        return { kind: 'letter', text: L, say: `Buchstabe ${L}.`, label: '' };
+      }
+      const n = queue.shift();
+      return { kind: 'word', text: n.w, say: n.w, label: letter };
+    };
+
+    return () => {
+      count++;
+      if (mode === 'letters') return letters();
+      if (mode === 'dreams') return dream();
+      if (mode === 'words') return word();
+      return count % 5 === 0 ? dream() : word(); // gemischt
+    };
+  }
+
+  /* ---------- Stimme ---------- */
+  const hasSpeech = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+  let voices = [];
+
+  function scoreVoice(v) {
+    let s = 0;
+    if (/premium|enhanced|natural|neural|online/i.test(v.name)) s += 4;
+    if (/google/i.test(v.name)) s += 2;
+    if (/anna|petra|helena|katja|marlene|vicki|amala|seraphina|katharina/i.test(v.name)) s += 1;
+    if (/de-DE/i.test(v.lang)) s += 1;
+    return s;
+  }
+  function loadVoices() {
+    if (!hasSpeech) return;
+    voices = speechSynthesis.getVoices().filter((v) => /^de/i.test(v.lang))
+      .sort((a, b) => scoreVoice(b) - scoreVoice(a));
+    renderVoices();
+  }
+  function currentVoice() {
+    return voices.find((v) => v.voiceURI === settings.voiceURI) || voices[0] || null;
+  }
+  function speak(text, volume = 1) {
+    return new Promise((resolve) => {
+      if (!hasSpeech || settings.voiceURI === 'none') return resolve();
+      let done = false;
+      const finish = () => { if (!done) { done = true; resolve(); } };
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'de-DE';
+      const v = currentVoice();
+      if (v) u.voice = v;
+      u.rate = 0.78;
+      u.pitch = 0.92;
+      u.volume = Math.max(0.05, Math.min(1, volume));
+      u.onend = finish;
+      u.onerror = finish;
+      speechSynthesis.speak(u);
+      setTimeout(finish, 2500 + text.length * 160); // falls onend nie kommt
+    });
+  }
+
+  /* ---------- Klänge (Web Audio, alles generiert) ---------- */
+  const audio = (() => {
+    let ctx = null, master = null, nodes = [], current = 'off';
+
+    function ensure() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!ctx) {
+        ctx = new AC();
+        master = ctx.createGain();
+        master.gain.value = 0;
+        master.connect(ctx.destination);
+      }
+      if (ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    }
+
+    const buffers = {};
+    function noise(kind) {
+      if (buffers[kind]) return buffers[kind];
+      const sr = ctx.sampleRate, len = sr * 12, fade = sr * 1;
+      const buf = ctx.createBuffer(2, len, sr);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = buf.getChannelData(ch);
+        let last = 0, b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < len; i++) {
+          const w = Math.random() * 2 - 1;
+          if (kind === 'brown') {
+            last = (last + 0.02 * w) / 1.02;
+            d[i] = last * 3.5;
+          } else { // pink (Paul Kellet)
+            b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759;
+            b2 = 0.96900 * b2 + w * 0.1538520; b3 = 0.86650 * b3 + w * 0.3104856;
+            b4 = 0.55000 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.0168980;
+            d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11;
+            b6 = w * 0.115926;
+          }
+        }
+        // nahtlose Schleife: Anfang mit dem Ende überblenden
+        for (let i = 0; i < fade; i++) {
+          const t = i / fade;
+          d[i] = d[i] * t + d[len - fade + i] * (1 - t);
+        }
+      }
+      buffers[kind] = { buf, loopEnd: (len - fade) / sr };
+      return buffers[kind];
+    }
+
+    function source(kind) {
+      const { buf, loopEnd } = noise(kind);
+      const s = ctx.createBufferSource();
+      s.buffer = buf; s.loop = true; s.loopStart = 0; s.loopEnd = loopEnd;
+      nodes.push(s);
+      return s;
+    }
+    const make = (fn) => { const n = fn(); nodes.push(n); return n; };
+    function filter(type, freq, q = 0.7) {
+      return make(() => { const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q; return f; });
+    }
+    function gain(v) { return make(() => { const g = ctx.createGain(); g.gain.value = v; return g; }); }
+    function lfo(freq, depth, target) {
+      const o = make(() => ctx.createOscillator());
+      o.frequency.value = freq;
+      const g = gain(depth);
+      o.connect(g); g.connect(target);
+      o.start();
+    }
+
+    function build(kind) {
+      if (kind === 'brown') {
+        const s = source('brown'), f = filter('lowpass', 900), g = gain(0.55);
+        s.connect(f); f.connect(g); g.connect(master); s.start();
+      } else if (kind === 'rain') {
+        const s = source('pink'), hp = filter('highpass', 350), lp = filter('lowpass', 7000), g = gain(0.32);
+        s.connect(hp); hp.connect(lp); lp.connect(g); g.connect(master); s.start();
+        const r = source('brown'), rl = filter('lowpass', 300), rg = gain(0.35);
+        r.connect(rl); rl.connect(rg); rg.connect(master); r.start(0, 3);
+        lfo(0.11, 0.06, g.gain);
+      } else if (kind === 'ocean') {
+        const s = source('brown'), f = filter('lowpass', 520), g = gain(0.45);
+        s.connect(f); f.connect(g); g.connect(master); s.start();
+        lfo(0.075, 320, f.frequency); // Wellen: Filter öffnet sich …
+        lfo(0.075, 0.32, g.gain);     // … und wird lauter
+        const foam = source('pink'), fh = filter('bandpass', 2400, 0.4), fg = gain(0.0);
+        foam.connect(fh); fh.connect(fg); fg.connect(master); foam.start(0, 5);
+        lfo(0.075, 0.07, fg.gain);
+      }
+    }
+
+    function clear() {
+      for (const n of nodes) { try { n.stop && n.stop(); } catch { /* schon gestoppt */ } try { n.disconnect(); } catch { /* egal */ } }
+      nodes = [];
+    }
+
+    return {
+      start(kind, { fadeIn = 4, level = 1 } = {}) {
+        if (!ensure()) return;
+        const now = ctx.currentTime;
+        master.gain.cancelScheduledValues(now);
+        master.gain.setValueAtTime(0, now);
+        clear();
+        current = kind;
+        if (kind === 'off') return;
+        build(kind);
+        master.gain.linearRampToValueAtTime(level, now + fadeIn);
+      },
+      fadeOut(sec, then) {
+        if (!ctx || current === 'off') { then && then(); return; }
+        const now = ctx.currentTime;
+        master.gain.cancelScheduledValues(now);
+        master.gain.setValueAtTime(master.gain.value, now);
+        master.gain.linearRampToValueAtTime(0, now + sec);
+        const kind = current;
+        setTimeout(() => { if (current === kind) { clear(); current = 'off'; } then && then(); }, sec * 1000 + 100);
+      },
+      stop() { if (ctx) { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.value = 0; } clear(); current = 'off'; },
+      get playing() { return current !== 'off'; },
+      unlock() { ensure(); }
+    };
+  })();
+
+  /* ---------- Bildschirm wach halten ---------- */
+  let wakeLock = null;
+  async function holdScreen() {
+    try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch { wakeLock = null; }
+  }
+  function releaseScreen() { try { wakeLock && wakeLock.release(); } catch { /* egal */ } wakeLock = null; }
+
+  /* ---------- Sitzung ---------- */
+  const S = { active: false, ended: false, paused: false, elapsed: 0, duration: 0, token: 0, last: 0, fading: false, tick: null };
+  const alive = (t) => t === S.token && S.active;
+
+  function wait(ms, token) {
+    const target = S.elapsed + ms;
+    return new Promise((res) => {
+      const f = () => { if (token !== S.token || !S.active || S.elapsed >= target) return res(); setTimeout(f, 150); };
+      f();
+    });
+  }
+
+  function startTicker() {
+    clearInterval(S.tick);
+    S.last = performance.now();
+    S.tick = setInterval(() => {
+      const now = performance.now();
+      const dt = Math.min(now - S.last, 2000);
+      S.last = now;
+      if (!S.paused) S.elapsed += dt;
+      const remaining = S.duration - S.elapsed;
+      if (Number.isFinite(S.duration) && !settings.allNight && !S.fading && remaining < 180000 && audio.playing) {
+        S.fading = true;
+        audio.fadeOut(Math.max(5, remaining / 1000));
+      }
+      renderRemaining();
+    }, 250);
+  }
+
+  const INTRO = 'Mach es dir bequem. Stell dir jedes Bild nur kurz vor. Du musst nichts festhalten.';
+  const INTRO_SHORT = 'Noch eine Runde. Ganz ohne Eile.';
+
+  async function runSession(minutes, { extension = false } = {}) {
+    const token = ++S.token;
+    Object.assign(S, { active: true, ended: false, paused: false, elapsed: 0, fading: false });
+    S.duration = minutes ? minutes * 60000 : Infinity;
+
+    openSessionView();
+    if (!extension || !audio.playing) audio.start(settings.sound, { fadeIn: extension ? 2 : 5 });
+    holdScreen();
+    startTicker();
+    store.set('lastSession', Date.now());
+
+    if (settings.breathe && !extension) await breathe(token);
+    if (!alive(token)) return;
+
+    await speak(extension ? INTRO_SHORT : INTRO, 0.9);
+    if (!alive(token)) return;
+    await wait(2500, token);
+
+    const next = makeGenerator(settings.mode);
+    const ramp = Number.isFinite(S.duration) ? S.duration : 30 * 60000;
+
+    while (alive(token)) {
+      const progress = Math.min(S.elapsed / ramp, 1);
+      if (Number.isFinite(S.duration) && S.elapsed >= S.duration) break;
+      const item = next();
+      showItem(item, progress);
+      const volume = progress < 0.6 ? 1 : 1 - ((progress - 0.6) / 0.4) * 0.65;
+      await speak(item.say, volume);
+      if (!alive(token)) return;
+      const base = item.kind === 'dream' ? 11000 : item.kind === 'letter' ? 3500 : 7000;
+      await wait(base * Number(settings.tempo) * (1 + 0.7 * progress), token);
+    }
+    if (alive(token)) finishSession();
+  }
+
+  async function breathe(token) {
+    const b = $('#breath'), t = $('#breath-text');
+    b.hidden = false;
+    $('#s-word').textContent = '';
+    for (let i = 0; i < 5 && alive(token); i++) {
+      b.dataset.phase = 'in'; t.textContent = 'Einatmen';
+      if (i < 2) speak('Einatmen', 0.8);
+      await wait(4000, token);
+      if (!alive(token)) break;
+      b.dataset.phase = 'out'; t.textContent = 'Ausatmen';
+      if (i < 2) speak('Ausatmen', 0.8);
+      await wait(6000, token);
+    }
+    b.hidden = true;
+    delete b.dataset.phase;
+  }
+
+  let outTimer = null;
+  function showItem(item, progress) {
+    const w = $('#s-word'), l = $('#s-letter');
+    w.classList.remove('in', 'out');
+    clearTimeout(outTimer);
+    setTimeout(() => {
+      w.textContent = item.text;
+      w.className = 's-word ' + item.kind;
+      w.style.setProperty('--dim', String(0.9 - progress * 0.55));
+      l.textContent = item.label || '';
+      void w.offsetWidth;
+      w.classList.add('in');
+      outTimer = setTimeout(() => w.classList.add('out'), item.kind === 'dream' ? 6500 : 4200);
+    }, 700);
+  }
+
+  function finishSession() {
+    S.ended = true;
+    clearInterval(S.tick);
+    const w = $('#s-word');
+    w.classList.remove('in'); w.classList.add('out');
+    $('#s-letter').textContent = '';
+    releaseScreen();
+    if (!settings.allNight) audio.fadeOut(3);
+  }
+
+  function stopSession() {
+    S.active = false; S.ended = false; S.token++;
+    clearInterval(S.tick);
+    clearTimeout(outTimer);
+    if (hasSpeech) speechSynthesis.cancel();
+    audio.fadeOut(1.2);
+    releaseScreen();
+    closeSessionView();
+  }
+
+  function togglePause() {
+    S.paused = !S.paused;
+    $('#btn-pause').textContent = S.paused ? 'Weiter' : 'Pause';
+    if (S.paused) {
+      if (hasSpeech) speechSynthesis.cancel();
+      audio.fadeOut(1.5);
+    } else {
+      S.fading = false;
+      audio.start(settings.sound, { fadeIn: 2 });
+    }
+    renderRemaining();
+  }
+
+  /* ---------- Sitzungsansicht ---------- */
+  const session = $('#session');
+  let uiTimer = null;
+
+  function openSessionView() {
+    session.hidden = false;
+    session.classList.toggle('no-text', !settings.showText);
+    $('#s-after').hidden = true;
+    $('#s-controls').hidden = true;
+    $('#btn-pause').textContent = 'Pause';
+    $('#s-word').className = 's-word';
+    $('#s-word').textContent = '';
+    $('#s-letter').textContent = '';
+    document.body.classList.add('locked');
+    try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); } catch { /* optional */ }
+  }
+  function closeSessionView() {
+    session.hidden = true;
+    session.classList.remove('show-ui');
+    document.body.classList.remove('locked');
+    try { document.fullscreenElement && document.exitFullscreen().catch(() => {}); } catch { /* optional */ }
+  }
+
+  function revealControls() {
+    if (S.ended) {
+      $('#s-controls').hidden = true;
+      $('#s-after').hidden = false;
+      session.classList.add('show-ui');
+      return;
+    }
+    $('#s-controls').hidden = false;
+    session.classList.add('show-ui');
+    renderRemaining();
+    clearTimeout(uiTimer);
+    uiTimer = setTimeout(() => {
+      if (!S.paused) { $('#s-controls').hidden = true; session.classList.remove('show-ui'); }
+    }, 5000);
+  }
+
+  function renderRemaining() {
+    const el = $('#s-remaining');
+    if (session.hidden || $('#s-controls').hidden) return;
+    if (S.paused) { el.textContent = 'Pausiert'; return; }
+    if (!Number.isFinite(S.duration)) { el.textContent = 'Läuft ohne Ende'; return; }
+    const m = Math.max(0, Math.ceil((S.duration - S.elapsed) / 60000));
+    el.textContent = m <= 1 ? 'Noch etwa eine Minute' : `Noch ${m} Minuten`;
+  }
+
+  session.addEventListener('click', (e) => {
+    if (e.target.closest('button')) return;
+    revealControls();
+  });
+
+  /* ---------- Startseite ---------- */
+  const MODE_HINTS = {
+    mixed: 'Vor allem einzelne Wörter, ab und zu eine kleine Traumszene.',
+    letters: 'Die Originalmethode: sieben Dinge mit demselben Anfangsbuchstaben, dann ein neuer.',
+    words: 'Ein Ding nach dem anderen, ohne jeden Zusammenhang.',
+    dreams: 'Kleine absurde Szenen. Gut, wenn einzelne Wörter dich nicht festhalten.'
+  };
+  const MODE_NAMES = { mixed: 'Gemischt', letters: 'Buchstabenreise', words: 'Nur Wörter', dreams: 'Traumbilder' };
+
+  function renderSettings() {
+    document.querySelectorAll('.chips').forEach((group) => {
+      const key = group.dataset.setting;
+      group.querySelectorAll('button').forEach((b) => {
+        b.setAttribute('aria-pressed', String(String(settings[key]) === b.dataset.value));
+      });
+    });
+    $('#mode-hint').textContent = MODE_HINTS[settings.mode] || '';
+    $('#opt-breathe').checked = !!settings.breathe;
+    $('#opt-text').checked = !!settings.showText;
+    $('#opt-allnight').checked = !!settings.allNight;
+    const d = Number(settings.duration);
+    $('#orb-sub').textContent = `${d ? d + ' Min.' : 'Ohne Ende'} · ${MODE_NAMES[settings.mode]}`;
+  }
+
+  function renderVoices() {
+    const sel = $('#voice-select');
+    const hint = $('#voice-hint');
+    sel.innerHTML = '';
+    const addOpt = (value, label) => { const o = document.createElement('option'); o.value = value; o.textContent = label; sel.appendChild(o); };
+    if (!hasSpeech) {
+      addOpt('none', 'Keine Sprachausgabe verfügbar');
+      sel.disabled = true;
+      $('#btn-voice-test').disabled = true;
+      hint.textContent = 'Dein Browser kann nicht vorlesen. Dämmer zeigt die Wörter dann nur an.';
+      return;
+    }
+    voices.forEach((v) => addOpt(v.voiceURI, v.name.replace(/\s*\(.*?\)\s*/g, ' ').trim() + (v.localService ? '' : ' · online')));
+    if (!voices.length) addOpt('', 'Standardstimme');
+    addOpt('none', 'Keine Stimme, nur anzeigen');
+    sel.value = settings.voiceURI && [...sel.options].some((o) => o.value === settings.voiceURI) ? settings.voiceURI : sel.options[0].value;
+    hint.textContent = voices.length
+      ? 'Tipp: Auf dem iPhone klingen die Stimmen „Erweitert“ oder „Premium“ am ruhigsten (Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen).'
+      : 'Keine deutsche Stimme gefunden. Dämmer nutzt die Standardstimme deines Geräts.';
+  }
+
+  document.querySelectorAll('.chips').forEach((group) => {
+    group.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      const key = group.dataset.setting;
+      const raw = b.dataset.value;
+      settings[key] = key === 'mode' || key === 'sound' ? raw : Number(raw);
+      saveSettings();
+      renderSettings();
+      if (key === 'sound') previewSound(raw);
+      if (key === 'mode') restartPreview();
+    });
+  });
+
+  let previewTimer = null;
+  function previewSound(kind) {
+    clearTimeout(previewTimer);
+    if (session.hidden === false) return;
+    if (kind === 'off') { audio.fadeOut(0.6); return; }
+    audio.start(kind, { fadeIn: 0.8, level: 0.8 });
+    previewTimer = setTimeout(() => audio.fadeOut(1.5), 3500);
+  }
+
+  $('#voice-select').addEventListener('change', (e) => { settings.voiceURI = e.target.value; saveSettings(); });
+  $('#btn-voice-test').addEventListener('click', () => {
+    if (hasSpeech) speechSynthesis.cancel();
+    const g = makeGenerator('dreams');
+    speak('Leuchtturm.').then(() => speak('Kirsche.')).then(() => speak(g().say));
+  });
+  $('#opt-breathe').addEventListener('change', (e) => { settings.breathe = e.target.checked; saveSettings(); });
+  $('#opt-text').addEventListener('change', (e) => { settings.showText = e.target.checked; saveSettings(); });
+  $('#opt-allnight').addEventListener('change', (e) => { settings.allNight = e.target.checked; saveSettings(); });
+
+  $('#btn-start').addEventListener('click', () => {
+    clearTimeout(previewTimer);
+    audio.unlock();
+    if (hasSpeech) {
+      speechSynthesis.cancel();
+      // iOS gibt die Sprachausgabe erst nach einer Äußerung im Tipp-Ereignis frei
+      const u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0; speechSynthesis.speak(u);
+    }
+    runSession(Number(settings.duration));
+  });
+  $('#btn-stop').addEventListener('click', stopSession);
+  $('#btn-pause').addEventListener('click', togglePause);
+  $('#btn-close').addEventListener('click', stopSession);
+  $('#btn-more').addEventListener('click', () => {
+    $('#s-after').hidden = true;
+    session.classList.remove('show-ui');
+    runSession(15, { extension: true });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (!session.hidden) stopSession();
+      else document.querySelectorAll('.sheet:not([hidden])').forEach(closeSheet);
+    } else if (e.key === ' ' && !session.hidden && !S.ended) { e.preventDefault(); togglePause(); }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && S.active && !S.ended) holdScreen();
+  });
+
+  /* Uhr + Schlafzyklen */
+  const fmt = (d) => d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  function renderClock() {
+    const now = new Date();
+    const h = now.getHours();
+    const part = h < 5 ? 'Mitten in der Nacht' : h < 11 ? 'Morgens' : h < 17 ? 'Tagsüber' : h < 22 ? 'Abends' : 'Spät abends';
+    $('#clock').textContent = `${part} · ${fmt(now)} Uhr`;
+    const asleep = now.getTime() + 15 * 60000;
+    const times = [4, 5, 6].map((c) => fmt(new Date(asleep + c * 90 * 60000)));
+    $('#cycles').innerHTML = `Wenn du in etwa 15 Minuten einschläfst, wachst du am leichtesten gegen <strong>${times[0]}</strong>, <strong>${times[1]}</strong> oder <strong>${times[2]}</strong> auf – nach 4, 5 oder 6 Schlafzyklen.`;
+  }
+
+  /* Vorschau der Bilder */
+  let previewGen = makeGenerator(settings.mode), previewLoop = null;
+  function restartPreview() {
+    previewGen = makeGenerator(settings.mode);
+    clearInterval(previewLoop);
+    stepPreview();
+    previewLoop = setInterval(stepPreview, 3200);
+  }
+  function stepPreview() {
+    const el = $('#preview-word');
+    let item = previewGen();
+    if (item.kind === 'letter') item = previewGen();
+    $('#preview-label').textContent = item.label ? `Buchstabe ${item.label}` : item.kind === 'dream' ? 'Traumbild' : 'Zum Beispiel';
+    el.classList.add('fade');
+    setTimeout(() => { el.textContent = item.text; el.classList.remove('fade'); }, 450);
+  }
+
+  /* ---------- Sheets ---------- */
+  function openSheet(el) {
+    el.hidden = false;
+    document.body.classList.add('locked');
+    const focusable = el.querySelector('textarea, .primary, .sheet-x');
+    focusable && setTimeout(() => focusable.focus(), 50);
+  }
+  function closeSheet(el) {
+    el.hidden = true;
+    if (document.querySelectorAll('.sheet:not([hidden])').length === 0 && session.hidden) document.body.classList.remove('locked');
+  }
+  document.querySelectorAll('.sheet').forEach((sh) => {
+    sh.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) closeSheet(sh); });
+  });
+  $('#btn-about').addEventListener('click', () => openSheet($('#sheet-about')));
+
+  /* ---------- Gedanken-Parkplatz ---------- */
+  const getParked = () => store.get('parked', []);
+  const setParked = (list) => { store.set('parked', list); renderParkCount(); };
+
+  function renderParkCount() {
+    const n = getParked().length;
+    const badge = $('#park-count');
+    badge.hidden = n === 0;
+    badge.textContent = n === 1 ? '1 Gedanke' : `${n} Gedanken`;
+  }
+
+  function when(ts) {
+    const d = new Date(ts);
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const day = d >= today ? 'heute' : d >= new Date(today.getTime() - 86400000) ? 'gestern' : d.toLocaleDateString('de-DE', { day: 'numeric', month: 'short' });
+    return `${day}, ${fmt(d)} Uhr`;
+  }
+
+  function renderList(ul, items, { onDone }) {
+    ul.innerHTML = '';
+    for (const it of items) {
+      const li = document.createElement('li');
+      const span = document.createElement('span');
+      span.textContent = it.text;
+      const small = document.createElement('small');
+      small.textContent = 'Geparkt ' + when(it.at);
+      span.appendChild(small);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = 'Erledigt';
+      btn.addEventListener('click', () => onDone(it.id));
+      li.append(span, btn);
+      ul.appendChild(li);
+    }
+  }
+
+  function renderParkSheet() {
+    const items = getParked();
+    $('#park-list-wrap').hidden = items.length === 0;
+    renderList($('#park-list'), items, {
+      onDone: (id) => { setParked(getParked().filter((x) => x.id !== id)); renderParkSheet(); }
+    });
+  }
+
+  $('#btn-park').addEventListener('click', () => { renderParkSheet(); openSheet($('#sheet-park')); });
+
+  $('#park-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = $('#park-input');
+    const lines = input.value.split('\n').map((s) => s.trim()).filter(Boolean);
+    if (!lines.length) { input.focus(); return; }
+    const now = Date.now();
+    const list = getParked();
+    lines.forEach((text, i) => list.push({ id: `${now}-${i}`, text, at: now }));
+    setParked(list);
+    input.value = '';
+
+    // kleine Animation: die Gedanken fallen nach unten weg
+    const fly = $('#park-fly');
+    lines.slice(0, 6).forEach((text, i) => {
+      const chip = document.createElement('span');
+      chip.className = 'fly-chip';
+      chip.textContent = text;
+      chip.style.left = `${(i % 3) * 28}%`;
+      chip.style.animationDelay = `${i * 0.08}s`;
+      fly.appendChild(chip);
+      setTimeout(() => chip.remove(), 1400 + i * 80);
+    });
+    const btn = $('#btn-park-save');
+    btn.textContent = lines.length === 1 ? 'Geparkt. Bis morgen.' : `${lines.length} Gedanken geparkt. Bis morgen.`;
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.textContent = 'Parken bis morgen';
+      btn.disabled = false;
+      renderParkSheet();
+    }, 1600);
+  });
+
+  /* Morgens: geparkte Gedanken zeigen */
+  function maybeMorning() {
+    const items = getParked();
+    if (!items.length) return;
+    const h = new Date().getHours();
+    if (h < 5 || h >= 14) return;
+    const todayKey = new Date().toDateString();
+    if (store.get('morningShown', '') === todayKey) return;
+    const newestNightly = Math.max(...items.map((i) => i.at));
+    if (Date.now() - newestNightly < 3 * 3600000) return; // eben erst geparkt
+    store.set('morningShown', todayKey);
+    const render = () => renderList($('#morning-list'), getParked(), {
+      onDone: (id) => { setParked(getParked().filter((x) => x.id !== id)); if (!getParked().length) closeSheet($('#sheet-morning')); else render(); }
+    });
+    render();
+    openSheet($('#sheet-morning'));
+  }
+
+  /* ---------- Start ---------- */
+  renderSettings();
+  renderVoices();
+  if (hasSpeech) {
+    loadVoices();
+    speechSynthesis.addEventListener ? speechSynthesis.addEventListener('voiceschanged', loadVoices) : (speechSynthesis.onvoiceschanged = loadVoices);
+  }
+  renderClock();
+  setInterval(renderClock, 30000);
+  renderParkCount();
+  restartPreview();
+  maybeMorning();
+})();
+
+</script>

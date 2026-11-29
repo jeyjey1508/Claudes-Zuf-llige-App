@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dämmer</title>
+<meta name="description" content="Dämmer hilft beim Einschlafen: zufällige, harmlose Bilder statt Gedankenkarussell. Offline, ohne Konto.">
+<meta name="theme-color" content="#0e0c15">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dämmer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<!-- APP:HEAD:START -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Literata:ital,opsz,wght@0,7..72,300;0,7..72,400;1,7..72,300;1,7..72,400&family=Figtree:wght@400;500;600&display=swap">
+<!-- APP:HEAD:END -->
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!-- APP:BODY:START -->
+<div class="app" id="app">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M21.5 4.5a12 12 0 1 0 6 18.6A10 10 0 0 1 21.5 4.5Z" fill="currentColor"/></svg>
+      <span>Dämmer</span>
+    </div>
+    <button class="link" id="btn-about" type="button">Wie es wirkt</button>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="clock" id="clock" aria-live="off">--:--</p>
+      <h1 id="hero-title">Gedankenkarussell aus.<br>Bilder an.</h1>
+      <p class="lede">Dämmer flüstert dir zufällige, harmlose Dinge zu. Du stellst dir jedes kurz vor. Dein Kopf hört auf zu grübeln und rutscht in den Halbschlaf – so wie er es kurz vor dem Einschlafen von selbst tut.</p>
+
+      <div class="preview" aria-hidden="true">
+        <span class="preview-label" id="preview-label">Zum Beispiel</span>
+        <span class="preview-word" id="preview-word">Leuchtturm</span>
+      </div>
+
+      <button class="orb" id="btn-start" type="button">
+        <span class="orb-glow" aria-hidden="true"></span>
+        <span class="orb-text">Einschlafen</span>
+        <span class="orb-sub" id="orb-sub">30 Min. · Gemischt</span>
+      </button>
+
+      <p class="cycles" id="cycles"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="settings-title">
+      <h2 id="settings-title">Heute Nacht</h2>
+
+      <div class="field">
+        <span class="field-label" id="lbl-mode">Bilder</span>
+        <div class="chips" role="group" aria-labelledby="lbl-mode" data-setting="mode">
+          <button type="button" data-value="mixed">Gemischt</button>
+          <button type="button" data-value="letters">Buchstabenreise</button>
+          <button type="button" data-value="words">Nur Wörter</button>
+          <button type="button" data-value="dreams">Traumbilder</button>
+        </div>
+        <p class="hint" id="mode-hint"></p>
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="lbl-duration">Dauer</span>
+        <div class="chips" role="group" aria-labelledby="lbl-duration" data-setting="duration">
+          <button type="button" data-value="15">15 Min.</button>
+          <button type="button" data-value="30">30 Min.</button>
+          <button type="button" data-value="45">45 Min.</button>
+          <button type="button" data-value="0">Ohne Ende</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="lbl-sound">Klang im Hintergrund</span>
+        <div class="chips" role="group" aria-labelledby="lbl-sound" data-setting="sound">
+          <button type="button" data-value="off">Stille</button>
+          <button type="button" data-value="brown">Rauschen</button>
+          <button type="button" data-value="rain">Regen</button>
+          <button type="button" data-value="ocean">Meer</button>
+        </div>
+        <p class="hint">Tippen spielt eine kurze Hörprobe.</p>
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="lbl-tempo">Tempo</span>
+        <div class="chips" role="group" aria-labelledby="lbl-tempo" data-setting="tempo">
+          <button type="button" data-value="1">Normal</button>
+          <button type="button" data-value="1.35">Langsam</button>
+          <button type="button" data-value="1.75">Sehr langsam</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="voice-select">Stimme</label>
+        <div class="voice-row">
+          <select id="voice-select"></select>
+          <button type="button" class="secondary" id="btn-voice-test">Probe hören</button>
+        </div>
+        <p class="hint" id="voice-hint"></p>
+      </div>
+
+      <div class="toggles">
+        <label class="toggle" for="opt-breathe">
+          <input type="checkbox" id="opt-breathe">
+          <span class="toggle-ui" aria-hidden="true"></span>
+          <span><strong>Ankommen</strong><small>Eine Minute ruhig atmen, bevor die Bilder kommen.</small></span>
+        </label>
+        <label class="toggle" for="opt-text">
+          <input type="checkbox" id="opt-text">
+          <span class="toggle-ui" aria-hidden="true"></span>
+          <span><strong>Wörter anzeigen</strong><small>Aus: Der Bildschirm bleibt komplett schwarz.</small></span>
+        </label>
+        <label class="toggle" for="opt-allnight">
+          <input type="checkbox" id="opt-allnight">
+          <span class="toggle-ui" aria-hidden="true"></span>
+          <span><strong>Klang weiterlaufen lassen</strong><small>Das Rauschen läuft nach dem Timer die Nacht über weiter.</small></span>
+        </label>
+      </div>
+    </section>
+
+    <section class="panel park" aria-labelledby="park-title">
+      <div class="park-head">
+        <h2 id="park-title">Gedanken-Parkplatz</h2>
+        <span class="badge" id="park-count" hidden>0</span>
+      </div>
+      <p>Dir fällt noch etwas ein, das du morgen erledigen musst? Schreib es hier hin. Es ist sicher aufgehoben, und Dämmer zeigt es dir morgen früh wieder. Dein Kopf darf es loslassen.</p>
+      <button type="button" class="secondary" id="btn-park">Gedanken parken</button>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Funktioniert offline. Kein Konto, keine Werbung. Alles bleibt auf diesem Gerät.</p>
+  </footer>
+</div>
+
+<!-- Sitzung -->
+<div class="session" id="session" hidden>
+  <div class="s-stage">
+    <p class="s-letter" id="s-letter"></p>
+    <p class="s-word" id="s-word"></p>
+    <div class="breath" id="breath" hidden>
+      <div class="breath-ring" aria-hidden="true"></div>
+      <p class="breath-text" id="breath-text">Einatmen</p>
+    </div>
+  </div>
+
+  <div class="s-controls" id="s-controls" hidden>
+    <p class="s-remaining" id="s-remaining"></p>
+    <div class="s-buttons">
+      <button type="button" class="secondary" id="btn-pause">Pause</button>
+      <button type="button" class="secondary" id="btn-stop">Beenden</button>
+    </div>
+  </div>
+
+  <div class="s-after" id="s-after" hidden>
+    <p class="s-after-title">Noch wach?</p>
+    <p class="s-after-text">Kein Problem. Das passiert. Noch eine Runde, diesmal ohne Einleitung.</p>
+    <div class="s-buttons">
+      <button type="button" class="primary" id="btn-more">Noch 15 Minuten</button>
+      <button type="button" class="secondary" id="btn-close">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Parkplatz -->
+<div class="sheet" id="sheet-park" hidden role="dialog" aria-modal="true" aria-labelledby="park-sheet-title">
+  <div class="sheet-backdrop" data-close></div>
+  <div class="sheet-body">
+    <button type="button" class="sheet-x" data-close aria-label="Schließen">×</button>
+    <h2 id="park-sheet-title">Was geht dir durch den Kopf?</h2>
+    <p class="sheet-intro">Eine Sache pro Zeile. Stichworte reichen.</p>
+    <form id="park-form">
+      <textarea id="park-input" rows="5" placeholder="Zahnarzt anrufen&#10;Lisa wegen Samstag schreiben&#10;Präsentation: Folie 3 kürzen"></textarea>
+      <button type="submit" class="primary" id="btn-park-save">Parken bis morgen</button>
+    </form>
+    <div class="park-fly" id="park-fly" aria-hidden="true"></div>
+    <div class="park-list-wrap" id="park-list-wrap" hidden>
+      <h3>Schon geparkt</h3>
+      <ul class="park-list" id="park-list"></ul>
+    </div>
+  </div>
+</div>
+
+<!-- Morgen -->
+<div class="sheet" id="sheet-morning" hidden role="dialog" aria-modal="true" aria-labelledby="morning-title">
+  <div class="sheet-backdrop" data-close></div>
+  <div class="sheet-body">
+    <button type="button" class="sheet-x" data-close aria-label="Schließen">×</button>
+    <p class="eyebrow">Guten Morgen</p>
+    <h2 id="morning-title">Das hast du gestern Nacht geparkt</h2>
+    <ul class="park-list" id="morning-list"></ul>
+    <button type="button" class="primary" data-close>Alles klar</button>
+  </div>
+</div>
+
+<!-- Wie es wirkt -->
+<div class="sheet" id="sheet-about" hidden role="dialog" aria-modal="true" aria-labelledby="about-title">
+  <div class="sheet-backdrop" data-close></div>
+  <div class="sheet-body prose">
+    <button type="button" class="sheet-x" data-close aria-label="Schließen">×</button>
+    <p class="eyebrow">Kognitives Mischen</p>
+    <h2 id="about-title">Warum zufällige Bilder beim Einschlafen helfen</h2>
+    <p>Wer nicht einschlafen kann, denkt meistens <em>zusammenhängend</em>: Pläne, Sorgen, Gespräche. Für das Gehirn heißt das: Hier wird noch gearbeitet, wach bleiben.</p>
+    <p>Kurz vor dem Einschlafen passiert normalerweise das Gegenteil. Die Gedanken zerfallen in lose, unzusammenhängende Bilder, die sogenannten hypnagogen Bilder. Der Kognitionswissenschaftler Luc Beaudoin hat daraus eine Technik gemacht, das <strong>kognitive Mischen</strong> (cognitive shuffle): Man stellt sich absichtlich zufällige, harmlose Dinge vor, eins nach dem anderen. Das blockiert das Grübeln und ahmt den Zustand nach, in dem man sowieso gleich einschläft.</p>
+    <p>Die Forschung dazu ist noch jung, erste Studien sind aber vielversprechend. Und es kostet nichts, es auszuprobieren.</p>
+    <h3>So machst du es richtig</h3>
+    <ul>
+      <li>Stell dir jedes Wort für ein paar Sekunden bildlich vor. Farbe, Form, vielleicht wie es sich anfühlt.</li>
+      <li>Nicht anstrengen. Wenn ein Bild verschwimmt oder du eins verpasst: gut so.</li>
+      <li>Schweifst du zu deinen Sorgen ab, kehr einfach zum nächsten Wort zurück.</li>
+      <li>Dämmer wird von selbst langsamer und leiser. Du musst nichts ausschalten.</li>
+    </ul>
+    <h3>Die Modi</h3>
+    <dl>
+      <dt>Buchstabenreise</dt><dd>Die Originalmethode: mehrere Dinge mit demselben Anfangsbuchstaben, dann ein neuer Buchstabe.</dd>
+      <dt>Traumbilder</dt><dd>Kleine absurde Szenen wie „ein samtiger Elch auf dem Mond“. Absurdität hilft, weil dein Verstand damit nichts anfangen kann.</dd>
+      <dt>Gemischt</dt><dd>Vor allem einzelne Wörter, ab und zu ein Traumbild.</dd>
+    </dl>
+    <p class="small">Dämmer ersetzt keine ärztliche Behandlung. Wenn du über Wochen schlecht schläfst, sprich mit einer Ärztin oder einem Arzt.</p>
+  </div>
+</div>
+<!-- APP:BODY:END -->
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+</script>
+</body>
+</html>
